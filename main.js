@@ -1,5 +1,4 @@
 import {startComparison} from './assets/results.js'
-import {initCloud} from './cloud.js'
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 const low=reduced||navigator.connection?.saveData||navigator.hardwareConcurrency<=2
@@ -97,7 +96,7 @@ function load(video){
  if(video.hasAttribute('src'))return
  video.muted=true
  video.preload='auto'
- video.src='assets/'+video.dataset.src+'.mp4'
+ video.src='assets/'+video.dataset.src+'.mp4?v=720'
 }
 function makeVideo(src){
  const video=document.createElement('video')
@@ -109,7 +108,7 @@ function makeVideo(src){
 function prepareNext(){
  if(low||queued||paused||!visible||demo.paused||!demo.duration)return
  // Prioritize the running clip. Only warm its successor near the end.
- if(demo.duration-demo.currentTime>1.6||!demo.buffered.length)return
+ if(demo.duration-demo.currentTime>2.2||!demo.buffered.length)return
  if(demo.buffered.end(demo.buffered.length-1)<demo.duration-.15)return
  const list=demos[task][1]
  queued=makeVideo(list[(take+1)%list.length])
@@ -187,7 +186,7 @@ if(!low){
   if(!entry.isIntersecting)return
   warmup.disconnect()
   load(demo)
- },{rootMargin:'90px 0px'})
+ },{rootMargin:'0px 0px 320px 0px'})
  warmup.observe(frames)
 }
 new IntersectionObserver(([entry])=>{
@@ -274,6 +273,8 @@ $('#fullscreen').onclick=async()=>{
 }
 all('[data-open]').forEach(b=>b.onclick=()=>{
  const dialog=$('#'+b.dataset.open)
+ dialog.querySelectorAll('[data-lazy]').forEach(loadPicture)
+ if(dialog.id==='movie'&&!movie.poster)movie.poster=movie.dataset.poster
  dialog.showModal();dialog.scrollTop=0;sync()
  if(dialog.id==='movie'){if(movie.ended)movie.currentTime=0;movie.play().catch(()=>{})}
 })
@@ -318,9 +319,23 @@ function near(el,run){
  const ob=new IntersectionObserver(([e])=>{if(e.isIntersecting){ob.disconnect();run()}},{rootMargin:'460px 0px'})
  ob.observe(el)
 }
+function loadPicture(image){
+ if(image.dataset.lazy){
+  image.src=image.dataset.lazy
+  delete image.dataset.lazy
+ }
+}
+const pictures=new IntersectionObserver(entries=>{
+ for(const entry of entries)if(entry.isIntersecting){
+  pictures.unobserve(entry.target)
+  loadPicture(entry.target)
+ }
+},{rootMargin:'560px 0px'})
+all('main img[data-lazy]').forEach(image=>pictures.observe(image))
 startComparison(low)
-near($('#encoding'),()=>initCloud(['#00838e','#007970','#045975'],low))
+near($('#encoding'),async()=> (await import('./cloud.js')).initCloud(['#00838e','#007970','#045975'],low))
 near($('#results'),async()=>{
  const {drawCurves}=await import('./assets/curves.js')
  drawCurves(await (await fetch('assets/curves.json')).json())
 })
+

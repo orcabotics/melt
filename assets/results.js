@@ -20,7 +20,7 @@ export function startComparison(low){
  function prepare(){
    if(started)return
    started=true
-   film.src='assets/MELT_Round_1.mp4'
+   film.src='assets/MELT_Round_1.mp4?v=web'
    film.preload='auto'
  }
  function sync(){
@@ -72,7 +72,8 @@ export function startComparison(low){
  }
  function draw(source){
    panels.forEach(({ctx},i)=>{
-     ctx.drawImage(source,848*i,0,848,480,0,0,848,480)
+     const w=(source.videoWidth||source.naturalWidth)/3
+     ctx.drawImage(source,w*i,0,w,w*480/848,0,0,848,480)
    })
  }
  function render(){
@@ -84,7 +85,7 @@ export function startComparison(low){
  const preload=new IntersectionObserver(([entry])=>{
    if(!entry.isIntersecting)return
    preload.disconnect()
-   poster.src='assets/first-attempt.jpg'
+   poster.src='assets/first-attempt.webp'
    // Keep the poster until the comparison itself is in view.
  },{rootMargin:'460px 0px'})
  preload.observe(reel)

@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MELT: Multiscale Point Tokens for Zero-Shot Sim-to-Real Pick-and-Place</title>
+<meta name="description" content="Policies that pick and place objects at similar rates in simulation can differ substantially in speed after zero-shot transfer.">
+<meta name="theme-color" content="#09141e">
+<link rel="icon" href="assets/e.svg">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="main.js"></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
+<defs>
+<g id="mark-white" fill="#f5fafb"><path d="M0 100V0H32L54 61 76 0H108V100H84V40L62 100H46L24 40V100ZM204 0H229V78H272L269 100H204ZM271 0H353L350 22H322V100H297V22H268Z"/></g>
+<g id="mark-ink" fill="#0d1d27"><path d="M0 100V0H32L54 61 76 0H108V100H84V40L62 100H46L24 40V100ZM204 0H229V78H272L269 100H204ZM271 0H353L350 22H322V100H297V22H268Z"/></g>
+<g id="mark-e"><path fill="#a3eeef" d="M123 0H195L192 22H120Z"/><path fill="#4ed7d3" d="M123 39H186L183 61H120Z"/><path fill="#21b8bb" d="M123 78H195L192 100H120Z"/></g>
+<path id="play" d="M6 3.8 20 12 6 20.2Z" fill="currentColor" stroke-linejoin="round"/>
+<path id="pause" d="M6 4h4v16H6zm8 0h4v16h-4z" fill="currentColor" stroke="none"/>
+<path id="doc" d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6M9 16h6"/>
+<path id="down" d="M12 2v19M5 14l7 7 7-7"/>
+<path id="exit" d="M5 5l14 14M5 19 19 5"/>
+<path id="reset" d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/>
+<path id="expand" d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/>
+</defs></svg>
+<main>
+<section id="top" class="hero">
+<header class="wrap">
+<img class="partners" src="assets/hero-partners.webp" alt="Tongji University, ORCA Lab, WorldMind">
+<button id="menu" aria-label="Toggle navigation" aria-expanded="false" aria-controls="nav"><span></span><span></span></button>
+<nav id="nav"><a href="#abstract">Abstract</a><a href="#method">Method</a><a href="#transfer">Sim-to-Real</a><a href="#results">Results</a><a href="#citation">Citation</a></nav>
+</header>
+<div class="intro wrap">
+<h1><svg class="word" role="img" aria-label="MELT" viewBox="0 0 353 100"><use href="#mark-white"/><use class="bars" href="#mark-e"/><g id="particles"></g></svg>
+<span class="sr">MELT: </span>Multiscale Point Tokens for<br>Zero-Shot Sim-to-Real<br>Pick-and-Place</h1>
+<div class="authors"><span>Wenjing Qiu<sup>1</sup></span><span>Wenqing Xu<sup>1</sup></span><span>Yufei Jin<sup>1</sup></span><span>Yunfan Ren<sup>1,2</sup></span></div>
+<div class="affils"><sup>1</sup>Tongji University &emsp; <sup>2</sup>WorldMind</div>
+<div class="actions"><button data-open="paper"><svg viewBox="0 0 24 24"><use href="#doc"/></svg>Paper</button><button data-open="movie"><svg viewBox="0 0 24 24"><use href="#play"/></svg>Video <small>03:21</small></button></div>
+</div>
+<a class="scroll wrap micro" href="#abstract"><svg viewBox="0 0 24 24"><use href="#down"/></svg>Read abstract</a>
+<div class="photo"><img src="assets/hero-contact.webp" fetchpriority="high" alt="A PiPER‑X gripper closing around a rolling tennis ball"><img class="exposure entry" src="assets/hero-entry.webp" alt=""><img class="exposure carry" src="assets/hero-carry.webp" alt=""><img class="exposure trail" src="assets/hero-trail.webp" alt=""></div>
+</section>
+<article class="paper">
+<section id="abstract">
+<h2>Abstract</h2>
+<div class="reading">
+<p>Policies that pick and place objects at similar rates in simulation can differ substantially in speed after zero-shot transfer. We introduce MELT (Multiscale Encoding into Local Tokens), a compact point-cloud encoder that captures both local surface detail and the spatial relationship between the gripper and the object. At each of 32 shared centers, MELT uses geometry-conditioned weights to fuse features from three scales into a single token before self-attention. We train a recurrent visual policy entirely in simulation through online distillation from a privileged teacher, followed by reinforcement learning that jointly optimizes perception and control. For the geometry-only policy, mean simulated throughput rises from 23.73 to 27.51 placements per minute during reinforcement learning. With colored point clouds, MELT and a PointPatch baseline trained with the same procedure average 28.00 and 27.85 placements per simulated minute, respectively. Deployed without fine-tuning on a PiPER-X arm, both policies complete all 20 trials across five fixed object–placement pairs. MELT completes them in 59.23 seconds of active execution versus 89.11 seconds for PointPatch, a 33.5% reduction.</p>
+</div>
+</section>
+<section id="method">
+<h2>Method</h2>
+<p>A <strong>privileged RL teacher</strong> supervises the visual student at states visited by the student itself. After distillation, we use task rewards to jointly optimize the visual encoder and recurrent policy with <strong>asymmetric PPO</strong>.</p>
+<button class="pipeline" data-open="framework" aria-label="Enlarge Figure 2">
+<img data-lazy="assets/system.png" width="1962" height="549" loading="lazy" alt="Teacher actions supervise the student. Asymmetric PPO refines the student before deployment.">
+<span><svg viewBox="0 0 24 24"><use href="#expand"/></svg></span></button>
+<div class="tokens" id="encoding">
+<div class="tokenText">
+<h3>Geometry-conditioned scale fusion</h3>
+<p>Fusing the three scales before self-attention keeps the sequence at <strong>32 tokens</strong>, one per center.</p>
+<div class="observation"><div><img data-lazy="assets/camera.webp" width="848" height="480" loading="lazy" alt="The PiPER-X gripper approaching the bottle. The marked point on the cap is the center of the three neighborhoods."><i hidden aria-hidden="true"></i></div></div>
+</div>
+<figure class="viewer" aria-label="Recorded XYZ frame, center 09. Weights vary by center.">
+<div class="canvasBox">
+<canvas id="fusion" aria-hidden="true"></canvas><canvas id="cloud" aria-label="Recorded point cloud showing the bottle cap, three neighborhoods, weighted fusion and 32 tokens"></canvas>
+<div class="orbit"><button id="minus" aria-label="Zoom out">−</button><button id="plus" aria-label="Zoom in">+</button><button id="home" aria-label="Reset view"><svg viewBox="0 0 24 24"><use href="#reset"/></svg></button></div>
+<button id="rgb" aria-pressed="false">RGB</button>
+</div>
+<div class="cloudLine"><button id="motion" aria-label="Pause animation"><svg viewBox="0 0 24 24"><use href="#pause"/></svg></button><span id="phase"></span></div>
+
+</figure>
+</div>
+</section>
+<section id="transfer">
+<div class="heading"><h2>Sim-to-Real</h2>
+<button class="link" data-open="movie"><svg viewBox="0 0 24 24"><use href="#play"/></svg>Watch full video</button></div>
+<p class="introText">The policy transfers to a <span class="unit">PiPER-X</span> arm without real-world demonstrations or fine-tuning.</p>
+<div id="demos" class="gallery">
+<div class="stage">
+<div class="rolloutFrames">
+<video id="demo" data-src="B11" muted playsinline preload="none" aria-label="Rolling ball rollout"></video>
+<img data-lazy="assets/B11-start.webp" alt="" loading="lazy" fetchpriority="low">
+</div>
+<div class="transport">
+<div class="takes" role="group" aria-label="Playback">
+<button id="prev" aria-label="Previous rollout" title="Previous rollout"><svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M4 5h2.6v14H4zM19 5.8q0-1-1-.45L8 11.3q-1 .7 0 1.4l10 5.95q1 .55 1-.45z"/></svg></button>
+<button class="toggle" aria-label="Play rollout"><svg viewBox="0 0 24 24"><use href="#play"/></svg></button>
+<button id="next" aria-label="Next rollout" title="Next rollout"><svg viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M20 5h-2.6v14H20zM5 5.8q0-1 1-.45l10 5.95q1 .7 0 1.4L6 18.65q-1 .55-1-.45z"/></svg></button>
+</div>
+<div class="nowPlaying"><span id="taskName"></span><output id="sequence"></output></div>
+<div class="chapters" role="group" aria-label="Rollouts">
+<input id="playhead" aria-label="Seek rollout" type="range" min="0" max="1000" value="0">
+</div>
+<output class="time" aria-live="off">0:00</output>
+<button id="fullscreen" aria-label="Full screen"><svg viewBox="0 0 24 24"><use href="#expand"/></svg></button></div>
+</div>
+<div id="performance" aria-live="polite" hidden></div>
+<div class="thumbs" role="group" aria-label="Select rollout"></div>
+</div>
+
+</section>
+<section id="results">
+<h2>Experimental results</h2>
+<h3>Real-world performance</h3>
+<p class="introText protocol"><span>4 rounds</span><span>20 attempts</span><span>15 s timeout</span></p>
+<div id="comparison">
+<div class="reels" aria-label="Round one on PiPER‑X at recorded speed (10 fps). Each video holds its final frame. Backgrounds are blurred. Times come from trial logs.">
+<video id="round" muted playsinline preload="none" aria-label="Five matched placements with MELT, DP3 and adapted π₀.₅"></video></div>
+<div class="filmControls"><button id="run" aria-label="Play matched recordings"><svg viewBox="0 0 24 24"><use href="#play"/></svg><span>Play</span></button><span>Round 1 · 1×</span><input id="scrub" type="range" min="0" max="59.3" step=".1" value="0" aria-label="Seek across round one"><output id="filmTime">0:00 / 0:59</output>
+<button id="expandRound" aria-label="Full screen comparison"><svg viewBox="0 0 24 24"><use href="#expand"/></svg></button></div>
+<div class="playRow">
+<div class="objects" role="group" aria-label="Choose object from round one"></div></div>
+
+</div>
+<div id="benchmark">
+<table id="systems" aria-describedby="benchmark-notes" aria-label="Placement rates per minute per arm, parameter count and prediction latency">
+<thead><tr><th scope="col">Policy</th><th scope="col">Sim</th><th scope="col">Robot</th><th scope="col">Parameters</th><th scope="col">p95 (ms)</th></tr></thead>
+<tbody>
+<tr><th scope="row">MELT <span>XYZ + RGB</span></th><td>28.00</td><td>20.26</td><td>0.939 M</td><td>2.67</td></tr>
+<tr><th scope="row">DP3 <span>XYZ</span></th><td>9.97</td><td>3.59</td><td>255.149 M</td><td>40.10</td></tr>
+<tr><th scope="row">π₀.₅ <span>adapted</span></th><td>9.79</td><td>3.99</td><td>3.353 B</td><td>51.47</td></tr>
+<tr><th scope="row">SQUiNT <span>shared</span></th><td>29.02</td><td>0</td><td>—</td><td>—</td></tr>
+<tr><th scope="row">SQUiNT <span>shared + DR</span></th><td>23.84</td><td>0<sup>†</sup></td><td>—</td><td>—</td></tr>
+<tr><th scope="row">ResNet-18 <span>RGB</span></th><td>29.64</td><td>0<sup>†</sup></td><td>12.488 M</td><td>3.04<sup>*</sup></td></tr>
+<tr><th scope="row">ResNet-18 <span>RGB-D</span></th><td>29.28</td><td>0<sup>†</sup></td><td>12.491 M</td><td>3.06<sup>*</sup></td></tr>
+</tbody></table>
+<div class="notes" id="benchmark-notes">
+<p class="note"><b>Sim / Robot</b> Placements/min/arm, excluding resets.<br>† Operator-reported results.</p>
+<p class="note"><b>p95</b> Prediction latency on RTX 5090, batch 1.<br>* Initialized weights.</p>
+</div>
+</div>
+<div id="encoders">
+<h3>Point-cloud encoders</h3>
+<span class="inputLabel">XYZ + RGB · 20/20 for both</span>
+<p class="introText">MELT requires <strong>59.23 s</strong> of active execution time compared with <span class="unit">89.11 s</span> for PointPatch, a <strong>33.5% reduction</strong>.</p>
+<div id="readout">
+<div class="seriesKey" role="group" aria-label="Encoder legend"></div>
+<div class="encoderGrid">
+<figure class="chart" data-input="XYZ"><figcaption>Cumulative placements <small>XYZ</small></figcaption>
+<svg class="trace" role="img" aria-label="Cumulative placements by active time for six encoders using XYZ"></svg></figure>
+<figure class="chart" data-input="XYZRGB"><figcaption>Cumulative placements <small>XYZ + RGB</small></figcaption>
+<svg class="trace" role="img" aria-label="Cumulative placements by active time for six encoders using XYZ and RGB"></svg></figure>
+</div>
+<label class="scrubAttempts" for="trial"><span>Attempt <output for="trial">20</output> of 20</span>
+<input type="range" id="trial" min="1" max="20" value="20" aria-label="Inspect attempt for both encoder charts" aria-controls="readout"></label>
+
+</div>
+</div>
+</section>
+<section id="citation"><h2>Citation</h2><p>Wenjing Qiu, Wenqing Xu, Yufei Jin, and Yunfan Ren.<br><cite>MELT: Multiscale Point Tokens for Zero-Shot Sim-to-Real <span class="unit">Pick-and-Place.</span></cite></p><button class="link" id="copy" aria-live="polite">Copy citation</button></section>
+<footer><a href="#top" aria-label="MELT home"><svg class="word" viewBox="0 0 353 100"><use href="#mark-ink"/><use href="#mark-e"/></svg></a>
+<div><button data-open="paper">Paper</button><button data-open="movie">Video</button><button data-open="cite">Cite</button></div>
+<a href="#top">Back to top <svg viewBox="0 0 24 24"><use href="#down"/></svg></a></footer>
+</article>
+</main>
+<dialog id="paper" aria-label="Paper overview"><button class="close" aria-label="Close"><svg viewBox="0 0 24 24"><use href="#exit"/></svg></button>
+<div class="kicker">Paper overview</div>
+<h2>MELT: Multiscale Point Tokens for Zero-Shot Sim-to-Real Pick-and-Place</h2>
+<p>Wenjing Qiu, Wenqing Xu, Yufei Jin, Yunfan Ren</p>
+<h3>Abstract</h3>
+<p>Policies that pick and place objects at similar rates in simulation can differ substantially in speed after zero-shot transfer. We introduce MELT (Multiscale Encoding into Local Tokens), a compact point-cloud encoder that captures both local surface detail and the spatial relationship between the gripper and the object. At each of 32 shared centers, MELT uses geometry-conditioned weights to fuse features from three scales into a single token before self-attention. We train a recurrent visual policy entirely in simulation through online distillation from a privileged teacher, followed by reinforcement learning that jointly optimizes perception and control. For the geometry-only policy, mean simulated throughput rises from 23.73 to 27.51 placements per minute during reinforcement learning. With colored point clouds, MELT and a PointPatch baseline trained with the same procedure average 28.00 and 27.85 placements per simulated minute, respectively. Deployed without fine-tuning on a PiPER-X arm, both policies complete all 20 trials across five fixed object–placement pairs. MELT completes them in 59.23 seconds of active execution versus 89.11 seconds for PointPatch, a 33.5% reduction.</p>
+<div class="diagram"><img loading="lazy" width="1962" height="549" data-lazy="assets/system.png" alt="Figure 2. Teacher training, online distillation, asymmetric PPO and deployment with fixed weights"></div>
+<small>Fig. 2 &nbsp; Simulation learning and fixed-weight deployment</small></dialog>
+<dialog id="framework" aria-label="Figure 2. Training and deployment">
+<button class="close" aria-label="Close"><svg viewBox="0 0 24 24"><use href="#exit"/></svg></button>
+<div class="kicker">Fig. 2 &nbsp; Training and deployment</div>
+<div class="pan"><button class="zoom" aria-label="Zoom framework" aria-pressed="false"><img data-lazy="assets/framework.png" loading="lazy" alt="A privileged teacher, online distillation, asymmetric PPO and deployment on PiPER-X."></button></div>
+</dialog>
+<dialog id="movie" aria-label="MELT project video"><button class="close" aria-label="Close"><svg viewBox="0 0 24 24"><use href="#exit"/></svg></button><video controls playsinline preload="none" src="assets/MELT.mp4" data-poster="assets/movie-cover.webp"></video></dialog>
+<dialog id="cite" aria-label="Cite MELT"><button class="close" aria-label="Close"><svg viewBox="0 0 24 24"><use href="#exit"/></svg></button><div class="kicker">Citation</div>
+<p>Wenjing Qiu, Wenqing Xu, Yufei Jin, and Yunfan Ren. “MELT: Multiscale Point Tokens for Zero-Shot Sim-to-Real Pick-and-Place.”</p>
+<button id="modalCopy" aria-live="polite">Copy citation</button></dialog>
+</body></html>
