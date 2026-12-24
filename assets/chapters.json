@@ -1,0 +1,127 @@
+[
+  {
+    "name": "White box",
+    "start": 0,
+    "end": 4.4,
+    "items": [
+      {
+        "file": "round1-0-0",
+        "seconds": 2.09,
+        "outcome": "success",
+        "frames": 21
+      },
+      {
+        "file": "round1-0-1",
+        "seconds": 3.03,
+        "outcome": "success",
+        "frames": 32
+      },
+      {
+        "file": "round1-0-2",
+        "seconds": 2.92,
+        "outcome": "success",
+        "frames": 30
+      }
+    ]
+  },
+  {
+    "name": "Bread",
+    "start": 4.4,
+    "end": 20.2,
+    "items": [
+      {
+        "file": "round1-1-0",
+        "seconds": 2.28,
+        "outcome": "success",
+        "frames": 23
+      },
+      {
+        "file": "round1-1-1",
+        "seconds": 14.2,
+        "outcome": "success",
+        "frames": 142
+      },
+      {
+        "file": "round1-1-2",
+        "seconds": 14.57,
+        "outcome": "failure",
+        "frames": 146
+      }
+    ]
+  },
+  {
+    "name": "Tennis ball",
+    "start": 20.2,
+    "end": 36.5,
+    "items": [
+      {
+        "file": "round1-2-0",
+        "seconds": 2.59,
+        "outcome": "success",
+        "frames": 26
+      },
+      {
+        "file": "round1-2-1",
+        "seconds": 4.04,
+        "outcome": "failure",
+        "frames": 42
+      },
+      {
+        "file": "round1-2-2",
+        "seconds": 15,
+        "outcome": "timeout",
+        "frames": 151
+      }
+    ]
+  },
+  {
+    "name": "Medicine bottle",
+    "start": 36.5,
+    "end": 43,
+    "items": [
+      {
+        "file": "round1-3-0",
+        "seconds": 2.46,
+        "outcome": "success",
+        "frames": 24
+      },
+      {
+        "file": "round1-3-1",
+        "seconds": 5.23,
+        "outcome": "failure",
+        "frames": 53
+      },
+      {
+        "file": "round1-3-2",
+        "seconds": 3.75,
+        "outcome": "success",
+        "frames": 38
+      }
+    ]
+  },
+  {
+    "name": "Snack cup",
+    "start": 43,
+    "end": 59.3,
+    "items": [
+      {
+        "file": "round1-4-0",
+        "seconds": 2.1,
+        "outcome": "success",
+        "frames": 22
+      },
+      {
+        "file": "round1-4-1",
+        "seconds": 6.84,
+        "outcome": "failure",
+        "frames": 69
+      },
+      {
+        "file": "round1-4-2",
+        "seconds": 15,
+        "outcome": "timeout",
+        "frames": 151
+      }
+    ]
+  }
+]
