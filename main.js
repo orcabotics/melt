@@ -2,6 +2,7 @@ import {startComparison} from './assets/results.js'
 const $=s=>document.querySelector(s), all=s=>[...document.querySelectorAll(s)]
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches
 const low=reduced||navigator.connection?.saveData||navigator.hardwareConcurrency<=2
+const anticipate=!low&&!['slow-2g','2g','3g'].includes(navigator.connection?.effectiveType)
 const colors=['#a3eeef','#4ed7d3','#21b8bb']
 const hero=$('.hero')
 // The pending state is in the initial stylesheet, before the first paint.
@@ -72,17 +73,34 @@ function release(layer){
   layer.load()
  }
 }
-// Keep the last rendered layer opaque until a frame from the new source is on screen.
+// First frames from the actual clips, packed in rollout order, then five comparison rows.
+const starts=new Image(),slots=demos.flatMap(row=>row[1])
+function loadStarts(){
+ if(!starts.src)starts.src='assets/starts.webp'
+}
+starts.onload=()=>{if(shown.tagName!=='IMG'||demo.dataset.src!==slots[0])preview(demo)}
+function preview(video){
+ if(video!==demo||shown===demo||video.readyState>=2||!starts.naturalWidth)return
+ const i=slots.indexOf(video.dataset.src)
+ if(i<0)return
+ const still=document.createElement('canvas')
+ still.width=640;still.height=360
+ still.setAttribute('aria-hidden','true')
+ still.getContext('2d').drawImage(starts,i%2*640,Math.floor(i/2)*360,640,360,0,0,640,360)
+ shown.replaceWith(still)
+ release(shown)
+ shown=still
+}
+// Retain the outgoing layer until the incoming one is ready to paint.
 function reveal(video){
  if(video!==demo||shown===video||video.readyState<2)return
- const old=shown
+ release(shown)
  shown=video
- const fade=old.animate([{opacity:1},{opacity:0}],{duration:reduced?0:180,fill:'forwards',easing:'ease-in-out'})
- fade.finished.then(()=>release(old))
 }
 function onFrame(video){
  const ready=()=>requestAnimationFrame(()=>reveal(video))
- video.requestVideoFrameCallback?.(ready)
+ if(video.readyState>=2)ready()
+ else video.requestVideoFrameCallback?.(ready)
  // Some browsers suspend frame callbacks on a paused or occluded video.
  video.onplaying=()=>{
   requestAnimationFrame(ready)
@@ -92,18 +110,42 @@ function onFrame(video){
  video.ontimeupdate=()=>{if(video===demo){progress();prepareNext()}}
  video.onended=()=>{if(video===demo)step(1)}
 }
-function load(video){
+function load(video,preload='auto'){
  if(video.hasAttribute('src'))return
  video.muted=true
- video.preload='auto'
+ video.preload=preload
  video.src='assets/'+video.dataset.src+'.mp4?v=720'
 }
-function makeVideo(src){
+function makeVideo(src,preload){
  const video=document.createElement('video')
  video.playsInline=video.defaultMuted=true
  video.dataset.src=src
- load(video)
+ load(video,preload)
  return video
+}
+// Only prepare likely choices. Reuse the same decoder on selection.
+const standby=new Map()
+function warm(src){
+ if(!anticipate||document.hidden||src===demo.dataset.src||src===queued?.dataset.src||standby.has(src))return
+ if(standby.size===3){
+  const [key,unused]=standby.entries().next().value
+  standby.delete(key)
+  release(unused)
+ }
+ // Ask for the head only. Browsers can decode the opening frame without fetching the full clip.
+ standby.set(src,makeVideo(src,'metadata'))
+}
+function takeVideo(src){
+ const video=standby.get(src)
+ standby.delete(src)
+ if(video&&!video.error){
+  video.preload='auto'
+  return video
+ }
+ return makeVideo(src)
+}
+function intent(button,source){
+ button.onpointerenter=button.onfocus=()=>warm(source())
 }
 function prepareNext(){
  if(low||queued||paused||!visible||demo.paused||!demo.duration)return
@@ -111,7 +153,7 @@ function prepareNext(){
  if(demo.duration-demo.currentTime>2.2||!demo.buffered.length)return
  if(demo.buffered.end(demo.buffered.length-1)<demo.duration-.15)return
  const list=demos[task][1]
- queued=makeVideo(list[(take+1)%list.length])
+ queued=takeVideo(list[(take+1)%list.length])
 }
 function progress(){
  const ratio=demo.currentTime/(demo.duration||1)
@@ -158,11 +200,12 @@ function switchVideo(src){
   release(queued)
   queued=null
  }
- demo=queued||makeVideo(src)
+ demo=queued||takeVideo(src)
  queued=null
  demo.id='demo'
  onFrame(demo)
  frames.prepend(demo)
+ preview(demo)
  progress()
 }
 onFrame(demo)
@@ -182,11 +225,27 @@ toggle.onclick=()=>{
 }
 frames.onclick=()=>toggle.click()
 if(!low){
+ // The first clip gets priority. Fetch other tasks only after it has buffered.
+ let nearby=false,primed=false
+ function primeChoices(){
+  if(!anticipate||!nearby||primed||document.hidden||demo.readyState<3)return
+  primed=true
+  for(const [i,[,sources]] of demos.entries()){
+   if(i!==task)warm(sources[recent[i]])
+  }
+ }
  const warmup=new IntersectionObserver(([entry])=>{
-  if(!entry.isIntersecting)return
-  warmup.disconnect()
+  nearby=entry.isIntersecting
+  if(!nearby){
+   for(const video of standby.values())release(video)
+   standby.clear()
+   return
+  }
+  loadStarts()
   load(demo)
- },{rootMargin:'0px 0px 320px 0px'})
+  primeChoices()
+ },{rootMargin:anticipate?'700px 0px 1200px':'0px 0px 320px'})
+ frames.addEventListener('canplay',primeChoices,true)
  warmup.observe(frames)
 }
 new IntersectionObserver(([entry])=>{
@@ -226,6 +285,7 @@ function updateChapters(name,sources){
  Array.from(chapters.children).forEach((item,k)=>{
   const button=item.querySelector('button')
   const label=name+', rollout '+(k+1)+' of '+sources.length
+  intent(button,()=>sources[k])
   button.hidden=k===take
   button.setAttribute('aria-label','Play '+label)
   button.title=label
@@ -259,9 +319,12 @@ function showDemo(i,clicked=false,j=recent[i]){
 }
 $('#prev').onclick=()=>step(-1)
 $('#next').onclick=()=>step(1)
+intent($('#prev'),()=>demos[task][1].at(take-1))
+intent($('#next'),()=>demos[task][1][(take+1)%demos[task][1].length])
 demos.forEach(([name],i)=>{
  const b=document.createElement('button')
  b.innerHTML='<img alt="" loading="lazy" src="assets/'+['B11','Large_Box','O04','F01'][i]+'-thumb.jpg">'+name
+ intent(b,()=>demos[i][1][recent[i]])
  b.onclick=()=>showDemo(i,true);$('.thumbs').append(b)
 })
 showDemo(0)
@@ -270,6 +333,16 @@ $('#fullscreen').onclick=async()=>{
  if(document.fullscreenElement)await document.exitFullscreen()
  else if(stage.requestFullscreen)await stage.requestFullscreen()
  else demo.webkitEnterFullscreen?.()
+}
+if(anticipate){
+ for(const button of all('[data-open="movie"]')){
+  button.onpointerenter=button.onfocus=()=>{
+   if(movie.preload==='none'){
+    movie.poster=movie.dataset.poster
+    movie.preload='metadata'
+   }
+  }
+ }
 }
 all('[data-open]').forEach(b=>b.onclick=()=>{
  const dialog=$('#'+b.dataset.open)
@@ -332,7 +405,7 @@ const pictures=new IntersectionObserver(entries=>{
  }
 },{rootMargin:'560px 0px'})
 all('main img[data-lazy]').forEach(image=>pictures.observe(image))
-startComparison(low)
+startComparison(low,starts,anticipate)
 near($('#encoding'),async()=> (await import('./cloud.js')).initCloud(['#00838e','#007970','#045975'],low))
 near($('#results'),async()=>{
  const {drawCurves}=await import('./assets/curves.js')

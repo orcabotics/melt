@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s)
 // One 10 Hz master. Crop only the standalone title band for responsive HTML captions.
 // All three panels use the same decoded frame, even during seeks and replay.
-export function startComparison(low){
+export function startComparison(low,starts,anticipate){
  const reel=$('.reels'),film=$('#round'),run=$('#run'),scrub=$('#scrub')
  const methods=[['MELT','XYZ + RGB'],['DP3','XYZ'],['π₀.₅','adapted']]
  const panels=methods.map(([name,input],i)=>{
@@ -17,11 +17,11 @@ export function startComparison(low){
    run.querySelector('use').setAttribute('href',title==='Pause'?'#pause':title==='Replay'?'#reset':'#play')
    run.setAttribute('aria-label',title+' matched recordings')
  }
- function prepare(){
+ function prepare(preload='auto'){
+   film.preload=preload
    if(started)return
    started=true
    film.src='assets/MELT_Round_1.mp4?v=web'
-   film.preload='auto'
  }
  function sync(){
    if(document.fullscreenElement===film)return
@@ -38,6 +38,10 @@ export function startComparison(low){
    if(play){wanted=true;focus()}
    film.currentTime=time
    update(time)
+   if(play&&starts?.naturalWidth&&chapters[active]?.start===time){
+     // Each chapter row contains the three synchronized views at that exact cut.
+     panels.forEach(({ctx},i)=>ctx.drawImage(starts,i*424,2160+active*240,424,240,0,0,848,480))
+   }
    sync()
  }
  const buttons=[]
@@ -81,13 +85,13 @@ export function startComparison(low){
    update(film.currentTime)
  }
  const poster=new Image()
- poster.onload=()=>{if(film.readyState<2)draw(poster)}
+ poster.onload=()=>{if(active<=0&&film.readyState<2)draw(poster)}
  const preload=new IntersectionObserver(([entry])=>{
    if(!entry.isIntersecting)return
    preload.disconnect()
    poster.src='assets/first-attempt.webp'
-   // Keep the poster until the comparison itself is in view.
- },{rootMargin:'460px 0px'})
+   if(anticipate&&!document.hidden&&!started)prepare('metadata')
+ },{rootMargin:anticipate?'0px 0px 1000px':'460px 0px'})
  preload.observe(reel)
  if(film.requestVideoFrameCallback){
    const frame=(now,info)=>{
