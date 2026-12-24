@@ -6,7 +6,7 @@ export function startComparison(low,starts,anticipate){
  const methods=[['MELT','XYZ + RGB'],['DP3','XYZ'],['π₀.₅','adapted']]
  const panels=methods.map(([name,input],i)=>{
    const fig=document.createElement('figure')
-   fig.innerHTML='<div class="experiment"><canvas class="view" width="848" height="480" aria-hidden="true"></canvas><small></small></div><figcaption><span>'+name+(i===2?' (adapted)':'')+'</span><strong aria-label="'+[20,9,12][i]+' successes in 20 trials">'+[20,9,12][i]+'<span>/20</span></strong></figcaption>'
+   fig.innerHTML='<div class="experiment"><canvas class="view" width="848" height="480" aria-hidden="true"></canvas></div><figcaption><span>'+name+(i===2?' (adapted)':'')+'</span><small></small></figcaption>'
    reel.append(fig)
    return {ctx:fig.querySelector('.view').getContext('2d',{alpha:false}),result:fig.querySelector('small')}
  })

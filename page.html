@@ -112,20 +112,33 @@
 
 </div>
 <div id="benchmark">
-<table id="systems" aria-describedby="benchmark-notes" aria-label="Placement rates per minute per arm, parameter count and prediction latency">
-<thead><tr><th scope="col">Policy</th><th scope="col">Sim</th><th scope="col">Robot</th><th scope="col">Parameters</th><th scope="col">p95 (ms)</th></tr></thead>
+<div class="task-data">
+<h3 id="task-heading">Task performance</h3>
+<table id="systems" aria-label="Simulation and robot throughputs and successful robot trials" aria-describedby="benchmark-notes">
+<thead><tr><th scope="col">Policy</th><th scope="col">Sim</th><th scope="col">Robot</th><th scope="col">Success</th></tr></thead>
 <tbody>
-<tr><th scope="row">MELT <span>XYZ + RGB</span></th><td>28.00</td><td>20.26</td><td>0.939 M</td><td>2.67</td></tr>
-<tr><th scope="row">DP3 <span>XYZ</span></th><td>9.97</td><td>3.59</td><td>255.149 M</td><td>40.10</td></tr>
-<tr><th scope="row">π₀.₅ <span>adapted</span></th><td>9.79</td><td>3.99</td><td>3.353 B</td><td>51.47</td></tr>
-<tr><th scope="row">SQUiNT <span>shared</span></th><td>29.02</td><td>0</td><td>—</td><td>—</td></tr>
-<tr><th scope="row">SQUiNT <span>shared + DR</span></th><td>23.84</td><td>0<sup>†</sup></td><td>—</td><td>—</td></tr>
-<tr><th scope="row">ResNet-18 <span>RGB</span></th><td>29.64</td><td>0<sup>†</sup></td><td>12.488 M</td><td>3.04<sup>*</sup></td></tr>
-<tr><th scope="row">ResNet-18 <span>RGB-D</span></th><td>29.28</td><td>0<sup>†</sup></td><td>12.491 M</td><td>3.06<sup>*</sup></td></tr>
+<tr><th scope="row">MELT <span>XYZ + RGB</span></th><td>28.00</td><td>20.26</td><td>20/20</td></tr>
+<tr><th scope="row">DP3 <span>XYZ</span></th><td>9.97</td><td>3.59</td><td>9/20</td></tr>
+<tr><th scope="row">π₀.₅ <span>adapted</span></th><td>9.79</td><td>3.99</td><td>12/20</td></tr>
+<tr><th scope="row">SQUiNT <span>shared</span></th><td>29.02</td><td>0</td><td>0/20</td></tr>
+<tr><th scope="row">SQUiNT <span>shared + DR</span></th><td>23.84</td><td>0</td><td>0/20<sup>†</sup></td></tr>
+<tr><th scope="row">ResNet-18 <span>RGB</span></th><td>29.64</td><td>0</td><td>0/20<sup>†</sup></td></tr>
+<tr><th scope="row">ResNet-18 <span>RGB-D</span></th><td>29.28</td><td>0</td><td>0/20<sup>†</sup></td></tr>
 </tbody></table>
-<div class="notes" id="benchmark-notes">
-<p class="note"><b>Sim / Robot</b> Placements/min/arm, excluding resets.<br>† Operator-reported results.</p>
-<p class="note"><b>p95</b> Prediction latency on RTX 5090, batch 1.<br>* Initialized weights.</p>
+<p class="note" id="benchmark-notes"><span>Placements/min/arm, excluding resets.</span><span>† Operator-reported.</span></p>
+</div>
+<div class="compute-data">
+<h3 id="compute-heading">Computational efficiency</h3>
+<table id="compute" aria-labelledby="compute-heading" aria-describedby="compute-notes">
+<thead><tr><th scope="col">Policy</th><th scope="col">Parameters</th><th scope="col" aria-label="95th percentile latency per full prediction in milliseconds">p95 latency (ms)</th></tr></thead>
+<tbody>
+<tr><th scope="row">MELT <span>XYZ + RGB</span></th><td>0.939 M</td><td><div><span aria-hidden="true" style="--ms:2.67"></span>2.67</div></td></tr>
+<tr><th scope="row">DP3 <span>XYZ</span></th><td>255.149 M</td><td><div><span aria-hidden="true" style="--ms:40.10"></span>40.10</div></td></tr>
+<tr><th scope="row">π₀.₅ <span>adapted</span></th><td>3.353 B</td><td><div><span aria-hidden="true" style="--ms:51.47"></span>51.47</div></td></tr>
+<tr><th scope="row">ResNet-18 <span>RGB</span></th><td>12.488 M</td><td><div><span aria-hidden="true" style="--ms:3.04"></span>3.04</div></td></tr>
+<tr><th scope="row">ResNet-18 <span>RGB-D</span></th><td>12.491 M</td><td><div><span aria-hidden="true" style="--ms:3.06"></span>3.06</div></td></tr>
+</tbody></table>
+<p class="note" id="compute-notes"><span>RTX 5090, batch 1.</span></p>
 </div>
 </div>
 <div id="encoders">
