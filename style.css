@@ -699,11 +699,11 @@ main{overflow-x:clip}
  font-size:clamp(23px,2vw,28px);letter-spacing:-.028em;line-height:1.15;margin:0;max-width:none;
 }
 #encoding .tokenText p{margin-top:9px}
-/* The source image and projected center use the same 848 × 480 coordinate system. */
+/* Crop the calibrated render and its projected marker together. */
 .observation{position:relative;margin-top:17px;aspect-ratio:2.23;overflow:hidden;border-radius:12px;background:#eaeff0}
-.observation>div{position:absolute;width:190%;left:-52%;top:50%;transform:translateY(-44%)}
+.observation>div{position:absolute;width:126%;left:-13%;top:50%;transform:translateY(-58%)}
 .observation img{display:block;width:100%;height:auto}
-.observation i{position:absolute;transform:translate(-50%,-50%);width:15px;height:15px;background:#056668;border:3px solid white;border-radius:50%;box-shadow:0 0 0 2px #004750,0 0 0 6px #56ded645}
+.observation i{position:absolute;transform:translate(-50%,-50%);width:12px;height:12px;background:#056668;border:2px solid white;border-radius:50%;box-shadow:0 0 0 1.5px #004750,0 0 0 5px #56ded645}
 #encoding .viewer{max-width:100%;min-width:0;margin-block:0}
 #cloud{height:clamp(310px,23.2vw,348px)}
 #encoding .cloudLine{padding-top:0;margin:0}

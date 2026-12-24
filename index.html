@@ -708,11 +708,11 @@ main{overflow-x:clip}
  font-size:clamp(23px,2vw,28px);letter-spacing:-.028em;line-height:1.15;margin:0;max-width:none;
 }
 #encoding .tokenText p{margin-top:9px}
-/* The source image and projected center use the same 848 × 480 coordinate system. */
+/* Crop the calibrated render and its projected marker together. */
 .observation{position:relative;margin-top:17px;aspect-ratio:2.23;overflow:hidden;border-radius:12px;background:#eaeff0}
-.observation>div{position:absolute;width:190%;left:-52%;top:50%;transform:translateY(-44%)}
+.observation>div{position:absolute;width:126%;left:-13%;top:50%;transform:translateY(-58%)}
 .observation img{display:block;width:100%;height:auto}
-.observation i{position:absolute;transform:translate(-50%,-50%);width:15px;height:15px;background:#056668;border:3px solid white;border-radius:50%;box-shadow:0 0 0 2px #004750,0 0 0 6px #56ded645}
+.observation i{position:absolute;transform:translate(-50%,-50%);width:12px;height:12px;background:#056668;border:2px solid white;border-radius:50%;box-shadow:0 0 0 1.5px #004750,0 0 0 5px #56ded645}
 #encoding .viewer{max-width:100%;min-width:0;margin-block:0}
 #cloud{height:clamp(310px,23.2vw,348px)}
 #encoding .cloudLine{padding-top:0;margin:0}
@@ -823,7 +823,7 @@ main{overflow-x:clip}
 <div class="tokenText">
 <h3>Geometry-conditioned scale fusion</h3>
 <p>Fusing the three scales before self-attention keeps the sequence at <strong>32 tokens</strong>, one per center.</p>
-<div class="observation"><div><img data-lazy="assets/camera.webp" width="848" height="480" loading="lazy" alt="The PiPER-X gripper approaching the bottle. The marked point on the cap is the center of the three neighborhoods."><i hidden aria-hidden="true"></i></div></div>
+<div class="observation"><div><img data-lazy="assets/piperx-ac.webp" width="1920" height="1080" loading="lazy" alt="3D reconstruction of the PiPER-X approaching the bottle. The marker on the cap shows the shared center of the three neighborhoods."><i hidden aria-hidden="true"></i></div></div>
 </div>
 <figure class="viewer" aria-label="Recorded XYZ frame, center 09. Weights vary by center.">
 <div class="canvasBox">
@@ -1474,7 +1474,7 @@ const pictures=new IntersectionObserver(entries=>{
 },{rootMargin:'560px 0px'})
 all('main img[data-lazy]').forEach(image=>pictures.observe(image))
 startComparison(low,starts,anticipate)
-near($('#encoding'),async()=> (await import('./cloud.js')).initCloud(['#00838e','#007970','#045975'],low))
+near($('#encoding'),async()=> (await import('./cloud.js?v=ac')).initCloud(['#00838e','#007970','#045975'],low))
 near($('#results'),async()=>{
  const {drawCurves}=await import('./assets/curves.js')
  drawCurves(await (await fetch('assets/curves.json')).json())

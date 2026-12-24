@@ -406,7 +406,7 @@ const pictures=new IntersectionObserver(entries=>{
 },{rootMargin:'560px 0px'})
 all('main img[data-lazy]').forEach(image=>pictures.observe(image))
 startComparison(low,starts,anticipate)
-near($('#encoding'),async()=> (await import('./cloud.js')).initCloud(['#00838e','#007970','#045975'],low))
+near($('#encoding'),async()=> (await import('./cloud.js?v=ac')).initCloud(['#00838e','#007970','#045975'],low))
 near($('#results'),async()=>{
  const {drawCurves}=await import('./assets/curves.js')
  drawCurves(await (await fetch('assets/curves.json')).json())

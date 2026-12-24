@@ -5,13 +5,15 @@ export async function initCloud(colors,low){
  const a=new Float32Array(buffer), count=a.length/6, ids=d.indices, centers=d.center_actor_indices
  const canvas=$('#cloud'),ctx=canvas.getContext('2d'),camera=new Image()
  camera.src='assets/camera.webp'
- // The crop and center marker share the original RGB pixel coordinates.
- const target=$('.observation i')
  const chosen=centers[9]
- const offset=6*ids[chosen]
- target.style.left=(a[offset+3]/848*100)+'%'
- target.style.top=(a[offset+4]/480*100)+'%'
- target.hidden=false
+ // Actor point 469, undistorted projection from ABC_point_projection.csv.
+ // Motion_AC frame 0111 uses a 618 px gate centered on (467, 172).
+ const target=$('.observation i')
+ if(chosen===469){
+  target.style.left='49.339734%'
+  target.style.top='65.503283%'
+  target.hidden=false
+ }
  let rotated=false,blend=0,blendFrame=0
  let w,h,stage=-1,az=-2.71,el=.52,zoom=1,local=0,shells=[0,0,0],rgb=false,frame=0
  const clamp=(v,min=0,max=1)=>Math.max(min,Math.min(v,max))
