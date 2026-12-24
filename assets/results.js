@@ -85,7 +85,7 @@ export function startComparison(low){
    if(!entry.isIntersecting)return
    preload.disconnect()
    poster.src='assets/first-attempt.jpg'
-   if(!low)prepare()
+   // Keep the poster until the comparison itself is in view.
  },{rootMargin:'460px 0px'})
  preload.observe(reel)
  if(film.requestVideoFrameCallback){

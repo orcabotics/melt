@@ -87,11 +87,10 @@ function onFrame(video){
  // Some browsers suspend frame callbacks on a paused or occluded video.
  video.onplaying=()=>{
   requestAnimationFrame(ready)
-  // Keep the next decoder's startup out of the transition.
-  if(!low)setTimeout(()=>{if(video===demo&&!video.paused)prepareNext()},320)
+  if(video===demo)prepareNext()
  }
  video.onloadeddata=()=>{if(video.paused)requestAnimationFrame(ready)}
- video.ontimeupdate=()=>{if(video===demo)progress()}
+ video.ontimeupdate=()=>{if(video===demo){progress();prepareNext()}}
  video.onended=()=>{if(video===demo)step(1)}
 }
 function load(video){
@@ -108,7 +107,10 @@ function makeVideo(src){
  return video
 }
 function prepareNext(){
- if(low||queued||paused||!visible)return
+ if(low||queued||paused||!visible||demo.paused||!demo.duration)return
+ // Prioritize the running clip. Only warm its successor near the end.
+ if(demo.duration-demo.currentTime>1.6||!demo.buffered.length)return
+ if(demo.buffered.end(demo.buffered.length-1)<demo.duration-.15)return
  const list=demos[task][1]
  queued=makeVideo(list[(take+1)%list.length])
 }
@@ -133,7 +135,11 @@ function sync(){
   toggle.querySelector('use').setAttribute('href',paused?'#play':'#pause')
  }
  cancelAnimationFrame(tick)
- if(!play){demo.pause();return}
+ if(!play){
+  demo.pause()
+  if(queued){release(queued);queued=null}
+  return
+ }
  const video=demo
  load(video)
  video.play().catch(err=>{
@@ -181,7 +187,7 @@ if(!low){
   if(!entry.isIntersecting)return
   warmup.disconnect()
   load(demo)
- },{rootMargin:'240px 0px'})
+ },{rootMargin:'90px 0px'})
  warmup.observe(frames)
 }
 new IntersectionObserver(([entry])=>{
@@ -309,11 +315,11 @@ zoom.onpointermove=e=>{
 zoom.onlostpointercapture=()=>drag=null
 $('#framework').addEventListener('close',()=>{zoom.setAttribute('aria-pressed','false');pan.scrollTo(0,0)})
 function near(el,run){
- const ob=new IntersectionObserver(([e])=>{if(e.isIntersecting){ob.disconnect();run()}},{rootMargin:'70% 0px'})
+ const ob=new IntersectionObserver(([e])=>{if(e.isIntersecting){ob.disconnect();run()}},{rootMargin:'460px 0px'})
  ob.observe(el)
 }
 startComparison(low)
-near($('#method'),()=>initCloud(['#00838e','#007970','#045975'],low))
+near($('#encoding'),()=>initCloud(['#00838e','#007970','#045975'],low))
 near($('#results'),async()=>{
  const {drawCurves}=await import('./assets/curves.js')
  drawCurves(await (await fetch('assets/curves.json')).json())
