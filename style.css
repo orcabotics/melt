@@ -30,11 +30,11 @@ h1{font-size:clamp(30px,min(3.1vw,5.2vh),64px);line-height:1.115;letter-spacing:
 sup{font-size:.6em;vertical-align:super;margin:0 .14em;line-height:0;color:#bcd4e1}
 .affils{font-size:clamp(14px,1.1vw,21px);color:#b2c5d1;margin-top:.46em}
 .actions{display:flex;gap:14px;margin-top:clamp(26px,4.7vh,60px)}
-.actions button,#copy{display:inline-flex;gap:10px;align-items:center;justify-content:center;border:1px solid #c0dcdf70;border-radius:100px;height:clamp(48px,3.8vw,64px);padding:0 1.56em;font-weight:500;font-size:clamp(16px,1.16vw,21px)}
-.actions button:first-child,#copy{background:var(--aqua);border-color:transparent;color:#051820}
+.actions :is(button,a),#copy{display:inline-flex;gap:10px;align-items:center;justify-content:center;border:1px solid #c0dcdf70;border-radius:100px;height:clamp(48px,3.8vw,64px);padding:0 1.56em;font-weight:500;font-size:clamp(16px,1.16vw,21px)}
+.actions :is(button,a):first-child,#copy{background:var(--aqua);border-color:transparent;color:#051820}
 .actions small{font: .79em var(--mono);color:#bcccd6}
-.actions button:first-child:hover,#copy:hover{background:var(--ice)}
-.actions button+button:hover{border-color:var(--ice);background:#a3eeef14}
+.actions :is(button,a):first-child:hover,#copy:hover{background:var(--ice)}
+.actions :is(button,a):not(:first-child):hover{border-color:var(--ice);background:#a3eeef14}
 .scroll{position:absolute;bottom:5%;display:flex;align-items:center;gap:13px;color:#c4d4de;width:fit-content;right:auto;left:max(var(--gutter),50vw - 790px);font-size:11px}
 .scroll svg{color:var(--aqua)}
 .kicker{color:var(--aqua);display:flex;gap:14px;align-items:center;margin-bottom:24px}
@@ -102,7 +102,7 @@ nav{display:none;position:absolute;top:100%;width:100%;padding:22px;background:#
 h1{font-size:clamp(23px,6.95vw,43px)}
 .authors{margin-top:23px;gap:0;justify-content:space-between;max-width:495px;font-size:clamp(11px,3.25vw,17px)}
 .affils{font-size:clamp(13px,3.25vw,16px)}
-.actions{margin-top:24px;gap:10px}.actions button{padding:0 1.25em;height:46px;font-size:15px;gap:8px}
+.actions{margin-top:24px;gap:10px}.actions :is(button,a){padding:0 1.25em;height:46px;font-size:15px;gap:8px}
 .scroll{display:none}
 .transport{gap:7px;font-size:11px;padding:26px 3px 0}
 footer{flex-wrap:wrap;gap:35px;padding-block:48px}
@@ -111,7 +111,7 @@ footer div{order:1;width:100%}footer .word{width:116px}
 @media(max-width:480px){
 h2{font-size:34px}.meta{font-size:10px}.scales button{font-size:12px}
 #steps p{font-size:16px}#steps small{font-size:13px}.hint,#rgb{font-size:12px}
-.actions button{padding:0 1em}
+.actions :is(button,a){padding:0 1em}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 @media(min-width:851px){
@@ -822,4 +822,33 @@ main{overflow-x:clip}
  #benchmark{--pad:4px;--type:13px}
  #benchmark :is(td,th){padding-inline:2px}
  #benchmark :is(td,th):last-child{padding-right:9px}
+}
+
+
+/* Two rows preserve the reading order beside the arm. */
+.hero .authors{display:grid;grid-template-columns:repeat(3,max-content);gap:.26em 1.15em;justify-content:start;max-width:none;line-height:1.38}
+.authors span,.affils span{white-space:nowrap}
+.hero .affils{display:flex;flex-wrap:wrap;gap:.12em 1.15em;margin-top:.62em}
+.hero .affils span sup{margin-left:0}
+.hero .actions :is(button,a){padding-inline:1.32em}
+@media(min-width:851px){
+ .hero .authors{margin-top:clamp(25px,4vh,55px)}
+ .hero .actions{margin-top:clamp(24px,4vh,52px)}
+}
+@media(max-width:1100px){
+ .hero .authors{column-gap:.8em}
+ .hero .actions{gap:10px}
+ .hero .actions :is(button,a){padding-inline:1em;gap:7px}
+}
+@media(max-width:540px){
+ .hero .authors{font-size:clamp(13px,3.56vw,17px);width:100%;column-gap:.45em;justify-content:space-between;row-gap:.4em}
+ .hero .affils{font-size:clamp(12px,3.16vw,15px);gap:.25em .85em}
+ .hero .actions{gap:8px}
+ .hero .actions :is(button,a){padding-inline:0;flex:1;gap:6px}
+ .hero .actions small{display:none}
+ .hero .actions svg:not(.word){width:17px;height:17px}
+}
+@media(max-width:374px){
+ .hero .authors{grid-template-columns:repeat(2,1fr);font-size:14px}
+ .hero .actions :is(button,a){font-size:14px}
 }

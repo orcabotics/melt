@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>MELT: Multiscale Point Tokens for Zero-Shot Sim-to-Real Pick-and-Place</title>
-<meta name="description" content="Policies that pick and place objects at similar rates in simulation can differ substantially in speed after zero-shot transfer.">
+<meta name="description" content="We introduce MELT (Multiscale Encoding into Local Tokens), a point-cloud encoder that represents each location at three fixed spatial scales in the robot’s base frame. MELT learns to fuse the three scales into one token per center using local features and neighborhood occupancy.">
 <meta name="theme-color" content="#09141e">
 <link rel="icon" href="assets/e.svg">
 <link rel="stylesheet" href="style.css">
@@ -17,6 +17,7 @@
 <g id="mark-e"><path fill="#a3eeef" d="M123 0H195L192 22H120Z"/><path fill="#4ed7d3" d="M123 39H186L183 61H120Z"/><path fill="#21b8bb" d="M123 78H195L192 100H120Z"/></g>
 <path id="play" d="M6 3.8 20 12 6 20.2Z" fill="currentColor" stroke-linejoin="round"/>
 <path id="pause" d="M6 4h4v16H6zm8 0h4v16h-4z" fill="currentColor" stroke="none"/>
+<path id="code" d="m7 6-6 6 6 6m10-12 6 6-6 6M14 3l-4 18"/>
 <path id="doc" d="M5 2h9l5 5v15H5zM14 2v6h5M9 12h6M9 16h6"/>
 <path id="down" d="M12 2v19M5 14l7 7 7-7"/>
 <path id="exit" d="M5 5l14 14M5 19 19 5"/>
@@ -33,9 +34,9 @@
 <div class="intro wrap">
 <h1><svg class="word" role="img" aria-label="MELT" viewBox="0 0 353 100"><use href="#mark-white"/><use class="bars" href="#mark-e"/><g id="particles"></g></svg>
 <span class="sr">MELT: </span>Multiscale Point Tokens for<br>Zero-Shot Sim-to-Real<br>Pick-and-Place</h1>
-<div class="authors"><span>Wenjing Qiu<sup>1</sup></span><span>Wenqing Xu<sup>1</sup></span><span>Yufei Jin<sup>1</sup></span><span>Yunfan Ren<sup>1,2</sup></span></div>
-<div class="affils"><sup>1</sup>Tongji University &emsp; <sup>2</sup>WorldMind</div>
-<div class="actions"><button data-open="paper"><svg viewBox="0 0 24 24"><use href="#doc"/></svg>Paper</button><button data-open="movie"><svg viewBox="0 0 24 24"><use href="#play"/></svg>Video <small>03:21</small></button></div>
+<div class="authors"><span>Wenjing Qiu<sup>1</sup></span><span>Wenqing Xu<sup>1</sup></span><span>Yufei Jin<sup>1</sup></span><span>Yidong Xu<sup>1</sup></span><span>Heng Tao Shen<sup>1</sup></span><span>Yunfan Ren<sup>1,2*</sup></span></div>
+<div class="affils"><span><sup>1</sup>Tongji University</span><span><sup>2</sup>WorldMind</span><span><sup>*</sup>Corresponding author</span></div>
+<div class="actions"><button data-open="paper" aria-haspopup="dialog" title="Paper overview · arXiv link pending"><svg viewBox="0 0 24 24"><use href="#doc"/></svg>arXiv</button><button data-open="movie"><svg viewBox="0 0 24 24"><use href="#play"/></svg>Video <small>03:21</small></button><a href="https://github.com/orcabotics/MELT-code" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#code"/></svg>Code</a></div>
 </div>
 <a class="scroll wrap micro" href="#abstract"><svg viewBox="0 0 24 24"><use href="#down"/></svg>Read abstract</a>
 <div class="photo"><img src="assets/hero-contact.webp" fetchpriority="high" alt="A PiPER‑X gripper closing around a rolling tennis ball"><img class="exposure entry" src="assets/hero-entry.webp" alt=""><img class="exposure carry" src="assets/hero-carry.webp" alt=""><img class="exposure trail" src="assets/hero-trail.webp" alt=""></div>
@@ -44,7 +45,7 @@
 <section id="abstract">
 <h2>Abstract</h2>
 <div class="reading">
-<p>Policies that pick and place objects at similar rates in simulation can differ substantially in speed after zero-shot transfer. We introduce MELT (Multiscale Encoding into Local Tokens), a compact point-cloud encoder that captures both local surface detail and the spatial relationship between the gripper and the object. At each of 32 shared centers, MELT uses geometry-conditioned weights to fuse features from three scales into a single token before self-attention. We train a recurrent visual policy entirely in simulation through online distillation from a privileged teacher, followed by reinforcement learning that jointly optimizes perception and control. For the geometry-only policy, mean simulated throughput rises from 23.73 to 27.51 placements per minute during reinforcement learning. With colored point clouds, MELT and a PointPatch baseline trained with the same procedure average 28.00 and 27.85 placements per simulated minute, respectively. Deployed without fine-tuning on a PiPER-X arm, both policies complete all 20 trials across five fixed object–placement pairs. MELT completes them in 59.23 seconds of active execution versus 89.11 seconds for PointPatch, a 33.5% reduction.</p>
+<p>Grasping is fundamental to robotic manipulation. Evaluations often focus on grasp success rate, but productivity in continuous pick-and-place depends on the number of successful placements per minute. To sustain high throughput, the robot needs low-latency visual feedback to correct alignment errors before the gripper closes. Recent methods distill privileged teachers into visual policies for zero-shot grasping. However, the sim-to-real gap in throughput can vary substantially across visual representations, even when policies achieve nearly identical placement rates in simulation. We introduce MELT (Multiscale Encoding into Local Tokens), a point-cloud encoder that represents each location at three fixed spatial scales in the robot’s base frame. MELT learns to fuse the three scales into one token per center using local features and neighborhood occupancy. We train MELT and a recurrent controller entirely in simulation through online distillation followed by reinforcement learning. Each placement earns a reward, and successive picks share a fixed time budget. We evaluated six encoders on colored point clouds with the same teacher and controller architecture. MELT and PointPatch each placed about 28 objects per minute in simulation. Without real-world demonstrations or fine-tuning, both completed all 20 trials across five fixed object–placement pairs on a PiPER-X arm. MELT required 59.23 s of active execution time, compared with 89.11 s for PointPatch. MELT achieved the highest throughput among the six encoders, with 20.26 placements per active minute versus 13.47 for PointPatch, a 50.4% increase.</p>
 </div>
 </section>
 <section id="method">
@@ -123,8 +124,8 @@
 <tr><th scope="row">MELT <span>XYZ + RGB</span></th><td>28.00</td><td>20.26</td><td>20/20</td></tr>
 <tr><th scope="row">DP3 <span>XYZ</span></th><td>9.97</td><td>3.59</td><td>9/20</td></tr>
 <tr><th scope="row">π₀.₅ <span>adapted</span></th><td>9.79</td><td>3.99</td><td>12/20</td></tr>
-<tr><th scope="row">SQUiNT <span>shared</span></th><td>29.02</td><td>0</td><td>0/20</td></tr>
-<tr><th scope="row">SQUiNT <span>shared + DR</span></th><td>23.84</td><td>0</td><td>0/20<sup>†</sup></td></tr>
+<tr><th scope="row">Squint <span>shared</span></th><td>29.02</td><td>0</td><td>0/20</td></tr>
+<tr><th scope="row">Squint <span>shared + DR</span></th><td>23.84</td><td>0</td><td>0/20<sup>†</sup></td></tr>
 <tr><th scope="row">ResNet-18 <span>RGB</span></th><td>29.64</td><td>0</td><td>0/20<sup>†</sup></td></tr>
 <tr><th scope="row">ResNet-18 <span>RGB-D</span></th><td>29.28</td><td>0</td><td>0/20<sup>†</sup></td></tr>
 </tbody></table>
@@ -162,18 +163,18 @@
 </div>
 </div>
 </section>
-<section id="citation"><h2>Citation</h2><p>Wenjing Qiu, Wenqing Xu, Yufei Jin, and Yunfan Ren.<br><cite>MELT: Multiscale Point Tokens for Zero-Shot Sim-to-Real <span class="unit">Pick-and-Place.</span></cite></p><button class="link" id="copy" aria-live="polite">Copy citation</button></section>
+<section id="citation"><h2>Citation</h2><p>Wenjing Qiu, Wenqing Xu, Yufei Jin, Yidong Xu, Heng Tao Shen, and Yunfan Ren.<br><cite>MELT: Multiscale Point Tokens for Zero-Shot Sim-to-Real <span class="unit">Pick-and-Place.</span></cite></p><button class="link" id="copy" aria-live="polite">Copy citation</button></section>
 <footer><a href="#top" aria-label="MELT home"><svg class="word" viewBox="0 0 353 100"><use href="#mark-ink"/><use href="#mark-e"/></svg></a>
-<div><button data-open="paper">Paper</button><button data-open="movie">Video</button><button data-open="cite">Cite</button></div>
+<div><button data-open="paper" aria-haspopup="dialog" title="Paper overview · arXiv link pending">arXiv</button><button data-open="movie">Video</button><a href="https://github.com/orcabotics/MELT-code" target="_blank" rel="noopener noreferrer">Code</a><button data-open="cite">Cite</button></div>
 <a href="#top">Back to top <svg viewBox="0 0 24 24"><use href="#down"/></svg></a></footer>
 </article>
 </main>
 <dialog id="paper" aria-label="Paper overview"><button class="close" aria-label="Close"><svg viewBox="0 0 24 24"><use href="#exit"/></svg></button>
-<div class="kicker">Paper overview</div>
+<div class="kicker">Paper overview · arXiv link pending</div>
 <h2>MELT: Multiscale Point Tokens for Zero-Shot Sim-to-Real Pick-and-Place</h2>
-<p>Wenjing Qiu, Wenqing Xu, Yufei Jin, Yunfan Ren</p>
+<p>Wenjing Qiu, Wenqing Xu, Yufei Jin, Yidong Xu, Heng Tao Shen, and Yunfan Ren</p>
 <h3>Abstract</h3>
-<p>Policies that pick and place objects at similar rates in simulation can differ substantially in speed after zero-shot transfer. We introduce MELT (Multiscale Encoding into Local Tokens), a compact point-cloud encoder that captures both local surface detail and the spatial relationship between the gripper and the object. At each of 32 shared centers, MELT uses geometry-conditioned weights to fuse features from three scales into a single token before self-attention. We train a recurrent visual policy entirely in simulation through online distillation from a privileged teacher, followed by reinforcement learning that jointly optimizes perception and control. For the geometry-only policy, mean simulated throughput rises from 23.73 to 27.51 placements per minute during reinforcement learning. With colored point clouds, MELT and a PointPatch baseline trained with the same procedure average 28.00 and 27.85 placements per simulated minute, respectively. Deployed without fine-tuning on a PiPER-X arm, both policies complete all 20 trials across five fixed object–placement pairs. MELT completes them in 59.23 seconds of active execution versus 89.11 seconds for PointPatch, a 33.5% reduction.</p>
+<p>Grasping is fundamental to robotic manipulation. Evaluations often focus on grasp success rate, but productivity in continuous pick-and-place depends on the number of successful placements per minute. To sustain high throughput, the robot needs low-latency visual feedback to correct alignment errors before the gripper closes. Recent methods distill privileged teachers into visual policies for zero-shot grasping. However, the sim-to-real gap in throughput can vary substantially across visual representations, even when policies achieve nearly identical placement rates in simulation. We introduce MELT (Multiscale Encoding into Local Tokens), a point-cloud encoder that represents each location at three fixed spatial scales in the robot’s base frame. MELT learns to fuse the three scales into one token per center using local features and neighborhood occupancy. We train MELT and a recurrent controller entirely in simulation through online distillation followed by reinforcement learning. Each placement earns a reward, and successive picks share a fixed time budget. We evaluated six encoders on colored point clouds with the same teacher and controller architecture. MELT and PointPatch each placed about 28 objects per minute in simulation. Without real-world demonstrations or fine-tuning, both completed all 20 trials across five fixed object–placement pairs on a PiPER-X arm. MELT required 59.23 s of active execution time, compared with 89.11 s for PointPatch. MELT achieved the highest throughput among the six encoders, with 20.26 placements per active minute versus 13.47 for PointPatch, a 50.4% increase.</p>
 <div class="diagram"><img loading="lazy" width="1962" height="549" data-lazy="assets/system.png" alt="Figure 2. Teacher training, online distillation, asymmetric PPO and deployment with fixed weights"></div>
 <small>Fig. 2 &nbsp; Simulation learning and fixed-weight deployment</small></dialog>
 <dialog id="framework" aria-label="Figure 2. Training and deployment">
@@ -181,8 +182,8 @@
 <div class="kicker">Fig. 2 &nbsp; Training and deployment</div>
 <div class="pan"><button class="zoom" aria-label="Zoom framework" aria-pressed="false"><img data-lazy="assets/framework.png" loading="lazy" alt="A privileged teacher, online distillation, asymmetric PPO and deployment on PiPER-X."></button></div>
 </dialog>
-<dialog id="movie" aria-label="MELT project video"><button class="close" aria-label="Close"><svg viewBox="0 0 24 24"><use href="#exit"/></svg></button><video controls playsinline preload="none" src="assets/MELT.mp4" data-poster="assets/movie-cover.webp"></video></dialog>
+<dialog id="movie" aria-label="MELT project video"><button class="close" aria-label="Close"><svg viewBox="0 0 24 24"><use href="#exit"/></svg></button><video controls playsinline preload="none" src="assets/MELT.mp4?v=05e" data-poster="assets/movie-cover.webp"></video></dialog>
 <dialog id="cite" aria-label="Cite MELT"><button class="close" aria-label="Close"><svg viewBox="0 0 24 24"><use href="#exit"/></svg></button><div class="kicker">Citation</div>
-<p>Wenjing Qiu, Wenqing Xu, Yufei Jin, and Yunfan Ren. “MELT: Multiscale Point Tokens for Zero-Shot Sim-to-Real Pick-and-Place.”</p>
+<p>Wenjing Qiu, Wenqing Xu, Yufei Jin, Yidong Xu, Heng Tao Shen, and Yunfan Ren. “MELT: Multiscale Point Tokens for Zero-Shot Sim-to-Real Pick-and-Place.”</p>
 <button id="modalCopy" aria-live="polite">Copy citation</button></dialog>
 </body></html>
