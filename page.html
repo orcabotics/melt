@@ -93,7 +93,10 @@
 <output class="time" aria-live="off">0:00</output>
 <button id="fullscreen" aria-label="Full screen"><svg viewBox="0 0 24 24"><use href="#expand"/></svg></button></div>
 </div>
-<div id="performance" aria-live="polite" hidden></div>
+<div id="performance" aria-live="polite" aria-atomic="true" hidden>
+<span>Placements <b id="placementCount"></b></span>
+<span>Video duration <b id="clipDuration"></b></span>
+</div>
 <div class="thumbs" role="group" aria-label="Select rollout"></div>
 </div>
 

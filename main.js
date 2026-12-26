@@ -254,10 +254,21 @@ new IntersectionObserver(([entry])=>{
  if(active!==visible){visible=active;sync()}
 },{threshold:[0,.35]}).observe(frames)
 document.addEventListener('visibilitychange',sync)
-// Source IDs are the keys. Operation times exclude the head and tail handles.
-const stats={
- small_box_01:[5,'8.87','33.82'],small_box_02:[6,'9.90','36.36'],
- small_box_03:[6,'11.03','32.64'],Large_Box:[12,'25.33','28.42']
+const placementCounts={small_box_01:5,small_box_02:6,small_box_03:6,Large_Box:12}
+function showClipInfo(video){
+ const count=placementCounts[video.dataset.src]
+ const panel=$('#performance')
+ panel.hidden=!count
+ if(!count)return
+ $('#placementCount').textContent=count
+ // Reused clips may already have metadata. Ignore late events after a switch.
+ const updateDuration=()=>{
+  if(video!==demo)return
+  const seconds=video.duration
+  $('#clipDuration').textContent=Number.isFinite(seconds)&&seconds>0?seconds.toFixed(2)+' s':'—'
+ }
+ video.ondurationchange=updateDuration
+ updateDuration()
 }
 let task=0,take=0
 const recent=demos.map(()=>0)
@@ -306,13 +317,7 @@ function showDemo(i,clicked=false,j=recent[i]){
  if(src!==demo.dataset.src)switchVideo(src)
  else if(clicked)demo.currentTime=0
  demo.setAttribute('aria-label',name+' '+(j+1)+'. '+descriptions[j])
- const panel=$('#performance')
- panel.hidden=!stats[src]
- if(stats[src]){
-   const [num,time,rate]=stats[src]
-   const label=src==='Large_Box'?'time':'operation time'
-   panel.innerHTML='<span><b>'+num+'</b> placements</span><span><b>'+time+' s</b> '+label+'</span><span><b>'+rate+'</b> placements/min</span>'
- }else panel.replaceChildren()
+ showClipInfo(demo)
  if(clicked&&i!==stageTask&&demo.getBoundingClientRect().top < -12&&!document.fullscreenElement)
    stage.scrollIntoView({behavior:low?'instant':'smooth',block:'start'})
  if(clicked)resume()
