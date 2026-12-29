@@ -575,8 +575,7 @@ main{overflow-x:clip}
 .scrubAttempts>span{min-width:8.6em;white-space:nowrap}
 .trace g[data-i],.seriesKey i{transition:opacity .13s}
 .chart .detail{color:var(--ink);letter-spacing:-.01em}
-#paper p,#cite p{font:400 clamp(18px,1.45vw,21px)/1.5 "Charter","Iowan Old Style",Georgia,serif;text-wrap:pretty}
-#paper h2{padding-right:22px}
+#cite p{font:400 clamp(18px,1.45vw,21px)/1.5 "Charter","Iowan Old Style",Georgia,serif;text-wrap:pretty}
 @media(hover:hover){
  .paper :is(.pipeline span,.link svg,footer a svg:not(.word)){transition:transform .2s ease}
  .pipeline:hover span{transform:scale(1.14)}
@@ -613,7 +612,7 @@ main{overflow-x:clip}
 .paper :is(h2,h3){font-weight:600;letter-spacing:-.035em;color:var(--ink)}
 .paper h2{font-size:clamp(38px,3.45vw,52px);line-height:1.06}
 .paper h3{letter-spacing:-.026em}
-.paper p,#paper p,#cite p{
+.paper p,#cite p{
  font:430 clamp(18px,1.4vw,21px)/1.52 var(--book);
  color:var(--ink);letter-spacing:-.015em;text-wrap:pretty;
 }
@@ -668,7 +667,7 @@ main{overflow-x:clip}
  #encoders h3{margin-bottom:16px}
 }
 @media(max-width:680px){
- .paper p,#paper p,#cite p{font-size:17px;line-height:1.5}
+ .paper p,#cite p{font-size:17px;line-height:1.5}
  .reading p:first-child{font-size:clamp(21px,5.6vw,24px);line-height:1.32;text-wrap:pretty}
  .paper h2{font-size:clamp(30px,8vw,36px)}
  #citation p{font-size:16px}
@@ -684,7 +683,7 @@ main{overflow-x:clip}
 #abstract,#method,#transfer,#results,#encoders{display:block}
 .paper h2{color:var(--green);font-size:clamp(32px,3vw,44px);line-height:1.12;text-align:center;letter-spacing:-.036em}
 #abstract .reading{margin:18px auto 0;padding:0;max-width:var(--measure)}
-#abstract .reading p,#paper p{font-size:clamp(17px,1.28vw,19px);font-weight:400;line-height:1.55;color:var(--ink);text-wrap:pretty;letter-spacing:-.008em}
+#abstract .reading p{font-size:clamp(17px,1.28vw,19px);font-weight:400;line-height:1.55;color:var(--ink);text-wrap:pretty;letter-spacing:-.008em}
 #method>p,#transfer .introText,#encoders .introText,#encoding .tokenText p{
  font-size:clamp(17px,1.32vw,20px);font-weight:400;line-height:1.49;letter-spacing:-.012em;
  color:var(--ink);margin:13px auto 0;padding:0;
@@ -717,6 +716,8 @@ main{overflow-x:clip}
 #citation p{grid-column:1/-1;grid-row:2;margin:0;order:initial}
 #citation #copy{grid-row:1;grid-column:2}
 #citation cite{font-weight:475}
+#citation .preprint{color:var(--green);white-space:nowrap}
+#citation .preprint:hover{text-decoration:underline;text-underline-offset:.16em}
 @media(min-width:961px){
  #results,#encoders{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0}
  #results h2{grid-area:1/1/2/-1;margin:0 0 30px}
@@ -757,7 +758,7 @@ main{overflow-x:clip}
 
 /* Only the wide abstract has enough words per line for even spacing. */
 @media(min-width:761px){
- #abstract .reading p,#paper h3+p{
+ #abstract .reading p{
    text-align:justify;text-align-last:left;text-wrap:wrap;
  }
 }
